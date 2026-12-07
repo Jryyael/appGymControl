@@ -1,0 +1,69 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/fichas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion() ? 'Editar ficha' : 'Nueva ficha' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        @if (!esEdicion() && sociosDisponibles().length === 0) {
+          <p class="app-state">Todos los socios ya tienen una ficha registrada.</p>
+        }
+
+        <ion-item class="app-field" lines="none">
+          <ion-select
+            label="Socio"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="Elige un socio sin ficha"
+            formControlName="socio_id"
+          >
+            @for (socio of sociosDisponibles(); track socio.id) {
+              <ion-select-option [value]="socio.id">{{ socio.nombre }} ({{ socio.clave }})</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <app-field-error [control]="form.controls.socio_id" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Peso" labelPlacement="stacked" fill="outline" formControlName="peso"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.peso" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Estatura" labelPlacement="stacked" fill="outline" formControlName="estatura"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.estatura" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-textarea
+            label="Observaciones (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            formControlName="observaciones"
+            [autoGrow]="true"
+            rows="2"
+          ></ion-textarea>
+        </ion-item>
+        <app-field-error [control]="form.controls.observaciones" />
+
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+
+        <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </ion-button>
+      </form>
+    }
+  </div>
+</ion-content>
